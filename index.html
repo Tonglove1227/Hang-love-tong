@@ -51,7 +51,7 @@
             text-align: center;
         }
         
-        /* 可选颜色池（不含粉色系） */
+        /* 颜色池 */
         .color-1 { background-color: #87CEEB; }
         .color-2 { background-color: #98FB98; }
         .color-3 { background-color: #DDA0DD; }
@@ -61,7 +61,7 @@
         .color-7 { background-color: #B0E0E6; }
         .color-8 { background-color: #FFDEAD; }
         .color-9 { background-color: #D8BFD8; }
-        .color-10 { background-color: #FFB6C1; } /* 淡粉色，与背景区分 */
+        .color-10 { background-color: #FFB6C1; }
     </style>
 </head>
 <body>
@@ -74,14 +74,10 @@
             "今天也要想我o", "记得按时吃饭","小童宝宝最厉害了","你是我的小太阳",
             "小童宝宝么么哒","爱你三千遍","乖乖的小童宝宝","你是我最珍贵的礼物",
             "晚安胖胖","早上好小小童","健健康康","盖好被子别着凉","乖乖吃饭o"
+        ];
 
-];
         let popupId = 0;
-        const colorClasses = [];
-        // 动态获取所有颜色类名
-        for (let i = 1; i <= 10; i++) {
-            colorClasses.push(`color-${i}`);
-        }
+        const colorClasses = Array.from({length: 10}, (_, i) => `color-${i + 1}`);
 
         function createRandomPopup() {
             const tip = tips[Math.floor(Math.random() * tips.length)];
@@ -90,31 +86,24 @@
             popup.className = 'tip-popup';
             popup.id = `popup-${popupId++}`;
             
-            // 随机选择颜色类
             const randomColorClass = colorClasses[Math.floor(Math.random() * colorClasses.length)];
             popup.classList.add(randomColorClass);
             
-            // 创建弹窗结构：标题 + 内容
             popup.innerHTML = `
                 <div class="tip-header">温馨提示</div>
                 <div class="tip-content">${tip}</div>
             `;
             
-            // 密集随机位置：限制在屏幕中心50%区域内
             const screenWidth = window.innerWidth;
             const screenHeight = window.innerHeight;
-            const denseArea = 0.5; // 密集区域占屏幕50%
-            
-            const centerX = screenWidth / 2;
-            const centerY = screenHeight / 2;
-            const rangeX = screenWidth * denseArea;
-            const rangeY = screenHeight * denseArea;
-            
-            const randomX = centerX + (Math.random() - 0.5) * rangeX;
-            const randomY = centerY + (Math.random() - 0.5) * rangeY;
-            
-            popup.style.left = Math.max(0, randomX) + 'px';
-            popup.style.top = Math.max(0, randomY) + 'px';
+            const maxPopupWidth = 200;
+            const maxPopupHeight = 150;
+
+            const randomX = Math.random() * Math.max(0, screenWidth - maxPopupWidth);
+            const randomY = Math.random() * Math.max(0, screenHeight - maxPopupHeight);
+
+            popup.style.left = randomX + 'px';
+            popup.style.top = randomY + 'px';
             
             document.body.appendChild(popup);
             
@@ -126,21 +115,15 @@
         }
 
         function startProgram() {
-            // 0.2秒间隔，每次生成1-2个弹窗
-            const interval = setInterval(() => {
+            // 无限生成弹窗，直到关闭页面
+            setInterval(() => {
                 const popupCount = Math.floor(Math.random() * 2) + 1; // 1或2个
                 for (let i = 0; i < popupCount; i++) {
-                    setTimeout(() => createRandomPopup(), i * 50); // 稍微错开50ms
+                    setTimeout(() => createRandomPopup(), i * 50);
                 }
             }, 200);
-            
-            // 15秒后停止生成
-            setTimeout(() => {
-                clearInterval(interval);
-            }, 15000);
         }
 
-        // 页面加载后开始
         startProgram();
     </script>
 </body>
